@@ -145,6 +145,20 @@ export function* removeLabelFromFilterInCurrentBoard(id) {
   yield call(removeLabelFromBoardFilter, id, boardId);
 }
 
+export function* addLabelToCards(labelId, cardIds) {
+  // eslint-disable-next-line no-restricted-syntax
+  for (const cardId of cardIds) {
+    yield call(addLabelToCard, labelId, cardId);
+  }
+}
+
+export function* removeLabelFromCards(labelId, cardIds) {
+  // eslint-disable-next-line no-restricted-syntax
+  for (const cardId of cardIds) {
+    yield call(removeLabelFromCard, labelId, cardId);
+  }
+}
+
 export default {
   createLabel,
   createLabelInCurrentBoard,
@@ -154,9 +168,11 @@ export default {
   deleteLabel,
   handleLabelDelete,
   addLabelToCard,
+  addLabelToCards,
   addLabelToCurrentCard,
   handleLabelToCardAdd,
   removeLabelFromCard,
+  removeLabelFromCards,
   removeLabelFromCurrentCard,
   handleLabelFromCardRemove,
   addLabelToBoardFilter,

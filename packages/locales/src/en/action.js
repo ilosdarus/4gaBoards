@@ -66,6 +66,11 @@ export default {
       unsubscribe: 'Unsubscribe',
       uploadNewAvatar: 'Upload new avatar',
       uploadNewImage: 'Upload new image',
+      enterMultiSelect: 'Enter multi-select mode',
+      exitMultiSelect: 'Exit multi-select mode',
+      moveCards: 'Move Cards',
+      duplicateCards: 'Duplicate Cards',
+      deleteCards: 'Delete Cards',
     },
   },
 };

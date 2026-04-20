@@ -66,6 +66,11 @@ export default {
       unsubscribe: '取消订阅',
       uploadNewAvatar: '上传新头像',
       uploadNewImage: '上传图片',
+      enterMultiSelect: '进入多选模式',
+      exitMultiSelect: '退出多选模式',
+      moveCards: '移动卡片',
+      duplicateCards: '复制卡片',
+      deleteCards: '删除卡片',
     },
   },
 };

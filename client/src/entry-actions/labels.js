@@ -51,6 +51,14 @@ const addLabelToCard = (id, cardId) => ({
   },
 });
 
+const addLabelToCards = (labelId, cardIds) => ({
+  type: EntryActionTypes.LABEL_TO_CARDS_ADD,
+  payload: {
+    labelId,
+    cardIds,
+  },
+});
+
 const addLabelToCurrentCard = (id) => ({
   type: EntryActionTypes.LABEL_TO_CURRENT_CARD_ADD,
   payload: {
@@ -70,6 +78,14 @@ const removeLabelFromCard = (id, cardId) => ({
   payload: {
     id,
     cardId,
+  },
+});
+
+const removeLabelFromCards = (labelId, cardIds) => ({
+  type: EntryActionTypes.LABEL_FROM_CARDS_REMOVE,
+  payload: {
+    labelId,
+    cardIds,
   },
 });
 
@@ -109,9 +125,11 @@ export default {
   deleteLabel,
   handleLabelDelete,
   addLabelToCard,
+  addLabelToCards,
   addLabelToCurrentCard,
   handleLabelToCardAdd,
   removeLabelFromCard,
+  removeLabelFromCards,
   removeLabelFromCurrentCard,
   handleLabelFromCardRemove,
   addLabelToFilterInCurrentBoard,

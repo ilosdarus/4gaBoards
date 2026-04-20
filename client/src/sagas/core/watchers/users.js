@@ -42,5 +42,7 @@ export default function* usersWatchers() {
     takeEvery(EntryActionTypes.USER_FROM_FILTER_IN_CURRENT_BOARD_REMOVE, ({ payload: { id } }) => services.removeUserFromFilterInCurrentBoard(id)),
     takeEvery(EntryActionTypes.CURRENT_USER_FILTER_QUERY_UPDATE, ({ payload: { data } }) => services.updateCurrentUserFilterQuery(data)),
     takeEvery(EntryActionTypes.CURRENT_USER_NOTIFICATION_FILTER_QUERY_UPDATE, ({ payload: { data } }) => services.updateCurrentUserNotificationFilterQuery(data)),
+    takeEvery(EntryActionTypes.USER_TO_CARDS_ADD, ({ payload: { userId, cardIds } }) => services.addUserToCards(userId, cardIds)),
+    takeEvery(EntryActionTypes.USER_FROM_CARDS_REMOVE, ({ payload: { userId, cardIds } }) => services.removeUserFromCards(userId, cardIds)),
   ]);
 }

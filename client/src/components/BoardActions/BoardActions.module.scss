@@ -104,4 +104,81 @@
       fill: var(--text1);
     }
   }
+
+  .multiSelectButton {
+    background: var(--backgroundFilter);
+    border: 1px solid var(--borderVivid);
+    padding: 8px 6px;
+    margin-left: 8px;
+
+    svg {
+      fill: var(--text1);
+    }
+
+    &:hover {
+      background: var(--backgroundFilterHover);
+
+      svg {
+        fill: var(--text1);
+      }
+    }
+  }
+
+  &:global([data-theme-shape='rounded']) .multiSelectButton {
+    border-radius: 8px;
+  }
+
+  .multiSelectButton.active {
+    background: var(--accentSelected);
+    border-color: var(--accentSelected);
+
+    svg {
+      fill: var(--textWhite);
+    }
+  }
+
+  .selectedCount {
+    color: var(--text0);
+    font-size: 13px;
+    margin-left: 8px;
+    padding: 4px 8px;
+    background: var(--backgroundFilterSelected);
+    border-radius: 3px;
+    font-weight: 500;
+  }
+
+  &:global([data-theme-shape='rounded']) .selectedCount {
+    border-radius: 8px;
+  }
+
+  .multiSelectActions {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    border-left: 1px solid var(--border0);
+    padding-left: 16px;
+    margin-left: 4px;
+  }
+
+  .multiSelectActionButton {
+    background: var(--backgroundFilter);
+    border: 1px solid var(--borderVivid);
+    padding: 6px 8px;
+
+    svg {
+      fill: var(--text1);
+    }
+
+    &:hover {
+      background: var(--backgroundFilterHover);
+
+      svg {
+        fill: var(--text1);
+      }
+    }
+  }
+
+  &:global([data-theme-shape='rounded']) .multiSelectActionButton {
+    border-radius: 6px;
+  }
 }

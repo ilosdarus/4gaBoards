@@ -106,6 +106,13 @@ export function* moveCard(id, listId, index) {
   });
 }
 
+export function* moveCards(cardIds, listId, index) {
+  // eslint-disable-next-line no-restricted-syntax
+  for (const cardId of cardIds) {
+    yield call(moveCard, cardId, listId, index);
+  }
+}
+
 export function* moveCurrentCard(listId, index) {
   const { cardId } = yield select(selectors.selectPath);
 
@@ -126,6 +133,13 @@ export function* transferCard(id, boardId, listId, index) {
     listId,
     position,
   });
+}
+
+export function* transferCards(cardIds, boardId, listId, index) {
+  // eslint-disable-next-line no-restricted-syntax
+  for (const cardId of cardIds) {
+    yield call(transferCard, cardId, boardId, listId, index);
+  }
 }
 
 export function* transferCurrentCard(boardId, listId, index) {
@@ -155,6 +169,13 @@ export function* duplicateCard(id) {
   }
 
   yield put(actions.duplicateCard.success(card, tasks, taskMemberships, attachments, cardMemberships, cardLabels, coverAttachmentId));
+}
+
+export function* duplicateCards(cardIds) {
+  // eslint-disable-next-line no-restricted-syntax
+  for (const cardId of cardIds) {
+    yield call(duplicateCard, cardId);
+  }
 }
 
 export function* duplicateCurrentCard() {
@@ -187,6 +208,13 @@ export function* deleteCard(id) {
   yield put(actions.deleteCard.success(card));
 }
 
+export function* deleteCards(cardIds) {
+  // eslint-disable-next-line no-restricted-syntax
+  for (const cardId of cardIds) {
+    yield call(deleteCard, cardId);
+  }
+}
+
 export function* deleteCurrentCard() {
   const { cardId } = yield select(selectors.selectPath);
 
@@ -203,6 +231,13 @@ export function* handleCardDelete(card) {
   yield put(actions.handleCardDelete(card));
 }
 
+export function* updateCardsDueDate(cardIds, dueDate) {
+  // eslint-disable-next-line no-restricted-syntax
+  for (const cardId of cardIds) {
+    yield call(updateCard, cardId, { dueDate });
+  }
+}
+
 export default {
   registerDescriptionOpenHandler,
   createCard,
@@ -210,14 +245,19 @@ export default {
   updateCard,
   updateCurrentCard,
   moveCard,
+  moveCards,
   moveCurrentCard,
   transferCard,
+  transferCards,
   transferCurrentCard,
   handleCardUpdate,
   duplicateCard,
+  duplicateCards,
   duplicateCurrentCard,
   handleCardDuplicate,
   deleteCard,
+  deleteCards,
   deleteCurrentCard,
   handleCardDelete,
+  updateCardsDueDate,
 };

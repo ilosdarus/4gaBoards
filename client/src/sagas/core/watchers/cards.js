@@ -20,5 +20,10 @@ export default function* cardsWatchers() {
     takeEvery(EntryActionTypes.CARD_DELETE, ({ payload: { id } }) => services.deleteCard(id)),
     takeEvery(EntryActionTypes.CURRENT_CARD_DELETE, () => services.deleteCurrentCard()),
     takeEvery(EntryActionTypes.CARD_DELETE_HANDLE, ({ payload: { card } }) => services.handleCardDelete(card)),
+    takeEvery(EntryActionTypes.CARDS_MOVE, ({ payload: { cardIds, listId, index } }) => services.moveCards(cardIds, listId, index)),
+    takeEvery(EntryActionTypes.CARDS_TRANSFER, ({ payload: { cardIds, boardId, listId, index } }) => services.transferCards(cardIds, boardId, listId, index)),
+    takeEvery(EntryActionTypes.CARDS_DUPLICATE, ({ payload: { cardIds } }) => services.duplicateCards(cardIds)),
+    takeEvery(EntryActionTypes.CARDS_DELETE, ({ payload: { cardIds } }) => services.deleteCards(cardIds)),
+    takeEvery(EntryActionTypes.CARDS_DUE_DATE_UPDATE, ({ payload: { cardIds, dueDate } }) => services.updateCardsDueDate(cardIds, dueDate)),
   ]);
 }

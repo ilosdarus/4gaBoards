@@ -19,5 +19,7 @@ export default function* labelsWatchers() {
     takeEvery(EntryActionTypes.LABEL_FROM_CARD_REMOVE_HANDLE, ({ payload: { cardLabel } }) => services.handleLabelFromCardRemove(cardLabel)),
     takeEvery(EntryActionTypes.LABEL_TO_FILTER_IN_CURRENT_BOARD_ADD, ({ payload: { id } }) => services.addLabelToFilterInCurrentBoard(id)),
     takeEvery(EntryActionTypes.LABEL_FROM_FILTER_IN_CURRENT_BOARD_REMOVE, ({ payload: { id } }) => services.removeLabelFromFilterInCurrentBoard(id)),
+    takeEvery(EntryActionTypes.LABEL_TO_CARDS_ADD, ({ payload: { labelId, cardIds } }) => services.addLabelToCards(labelId, cardIds)),
+    takeEvery(EntryActionTypes.LABEL_FROM_CARDS_REMOVE, ({ payload: { labelId, cardIds } }) => services.removeLabelFromCards(labelId, cardIds)),
   ]);
 }

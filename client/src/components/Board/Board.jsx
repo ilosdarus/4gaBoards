@@ -23,6 +23,8 @@ const Board = React.memo(({ id, listIds, isCardModalOpened, canEdit, defaultView
   const wrapper = useRef(null);
   const prevPosition = useRef(null);
   const [viewMode, setViewMode] = useState(defaultView);
+  const [isMultiSelectMode, setIsMultiSelectMode] = useState(false);
+  const [selectedCardIds, setSelectedCardIds] = useState([]);
 
   const handleAddListClick = useCallback(() => {
     setIsListAddOpened(true);
@@ -30,6 +32,24 @@ const Board = React.memo(({ id, listIds, isCardModalOpened, canEdit, defaultView
 
   const handleAddListClose = useCallback(() => {
     setIsListAddOpened(false);
+  }, []);
+
+  const handleMultiSelectModeToggle = useCallback(() => {
+    setIsMultiSelectMode((prev) => !prev);
+    setSelectedCardIds([]);
+  }, []);
+
+  const handleCardSelect = useCallback((cardId) => {
+    setSelectedCardIds((prev) => {
+      if (prev.includes(cardId)) {
+        return prev.filter((id) => id !== cardId);
+      }
+      return [...prev, cardId];
+    });
+  }, []);
+
+  const handleCardDeselect = useCallback((cardId) => {
+    setSelectedCardIds((prev) => prev.filter((id) => id !== cardId));
   }, []);
 
   const handleDragEnd = useCallback(
@@ -74,7 +94,7 @@ const Board = React.memo(({ id, listIds, isCardModalOpened, canEdit, defaultView
         return;
       }
 
-      e.preventDefault(); // Prevent text selecton when dragging board
+      e.preventDefault();
       if (document.activeElement) {
         document.activeElement.blur();
       }
@@ -127,13 +147,21 @@ const Board = React.memo(({ id, listIds, isCardModalOpened, canEdit, defaultView
         <Droppable droppableId="board" type={DroppableTypes.LIST} direction="horizontal">
           {({ innerRef, droppableProps, placeholder }) => (
             <div
-              {...droppableProps} // eslint-disable-line react/jsx-props-no-spreading
+              {...droppableProps}
               data-drag-scroller
               ref={innerRef}
               className={clsx(s.lists, gs.cursorGrab)}
             >
               {listIds.map((listId, index) => (
-                <ListContainer key={listId} id={listId} index={index} />
+                <ListContainer
+                  key={listId}
+                  id={listId}
+                  index={index}
+                  isMultiSelectMode={isMultiSelectMode}
+                  selectedCardIds={selectedCardIds}
+                  onCardSelect={handleCardSelect}
+                  onCardDeselect={handleCardDeselect}
+                />
               ))}
               {placeholder}
               {canEdit && (
@@ -163,7 +191,16 @@ const Board = React.memo(({ id, listIds, isCardModalOpened, canEdit, defaultView
 
   return (
     <div className={s.boardContainer}>
-      <BoardActionsContainer boardId={id} viewMode={viewMode} onViewModeChange={setViewMode} />
+      <BoardActionsContainer
+        boardId={id}
+        viewMode={viewMode}
+        onViewModeChange={setViewMode}
+        isMultiSelectMode={isMultiSelectMode}
+        selectedCardIds={selectedCardIds}
+        onMultiSelectModeToggle={handleMultiSelectModeToggle}
+        onCardSelect={handleCardSelect}
+        onCardDeselect={handleCardDeselect}
+      />
       <div className={s.mainWrapper}>
         {viewMode === 'board' ? boardView : listView}
         {isCardModalOpened && <CardModalContainer />}
