@@ -13,7 +13,7 @@ const sails = require('sails');
 
 module.exports.custom = {
   baseUrl: process.env.BASE_URL,
-  clientUrl: process.env.CLIENT_URL || (process.env.NODE_ENV === 'production' ? process.env.BASE_URL : 'http://localhost:3000'),
+  clientUrl: process.env.CLIENT_URL || (process.env.NODE_ENV === 'production' ? process.env.BASE_URL : 'http://localhost:3008'),
   instanceName: process.env.INSTANCE_NAME || '4gaboards.com',
 
   tokenExpiresIn: parseInt(process.env.TOKEN_EXPIRES_IN, 10) || 365,
