@@ -48,7 +48,6 @@ const BoardActions = React.memo(
     isMultiSelectMode,
     selectedCardIds,
     allProjectsToLists,
-    boardAndCardMemberships,
     allLabels,
     onViewModeChange,
     onMultiSelectModeToggle,
@@ -291,7 +290,7 @@ const BoardActions = React.memo(
               </Button>
             </DueDateEditPopup>
             <MembershipsPopup
-              items={boardAndCardMemberships}
+              items={allBoardCardAndTaskMemberships}
               currentUserIds={currentUserIds()}
               memberships={memberships}
               onUserSelect={handleCardsUserAdd}
@@ -412,7 +411,6 @@ BoardActions.propTypes = {
   isMultiSelectMode: PropTypes.bool.isRequired,
   selectedCardIds: PropTypes.array.isRequired, // eslint-disable-line react/forbid-prop-types
   allProjectsToLists: PropTypes.array.isRequired, // eslint-disable-line react/forbid-prop-types
-  boardAndCardMemberships: PropTypes.array.isRequired, // eslint-disable-line react/forbid-prop-types
   allLabels: PropTypes.array.isRequired, // eslint-disable-line react/forbid-prop-types
   onViewModeChange: PropTypes.func.isRequired,
   onMultiSelectModeToggle: PropTypes.func.isRequired,

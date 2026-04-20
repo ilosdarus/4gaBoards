@@ -32,7 +32,6 @@ const mapStateToProps = (state, ownProps) => {
   const mailTokenCount = selectors.selectMailTokenCountByBoardId(state, boardId);
   const { mailServiceAvailable, mailServiceInboundEmail } = selectors.selectCoreSettings(state);
   const allProjectsToLists = selectors.selectProjectsToListsForCurrentUser(state);
-  const boardAndCardMemberships = selectors.selectBoardAndCardMembershipsForCurrentBoard(state);
   const allLabels = selectors.selectLabelsForCurrentBoard(state);
 
   return {
@@ -60,7 +59,6 @@ const mapStateToProps = (state, ownProps) => {
     isMultiSelectMode: ownProps.isMultiSelectMode,
     selectedCardIds: ownProps.selectedCardIds,
     allProjectsToLists,
-    boardAndCardMemberships,
     allLabels,
   };
 };
