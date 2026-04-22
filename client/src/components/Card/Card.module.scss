@@ -93,6 +93,10 @@
     box-shadow: var(--shadowBlack015) 0px 1px 3px;
   }
 
+  .multiSelectContent {
+    padding-left: 28px;
+  }
+
   .checkboxIcon {
     fill: var(--accentSelected);
   }
@@ -103,6 +107,7 @@
 
   .content {
     display: block;
+    position: relative;
 
     &:after {
       content: '';

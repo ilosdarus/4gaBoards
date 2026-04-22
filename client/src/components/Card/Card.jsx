@@ -326,7 +326,7 @@ const Card = React.memo(
                   <>
                     {/* eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions */}
                     <div
-                      className={s.content}
+                      className={clsx(s.content, isMultiSelectMode && s.multiSelectContent)}
                       onClick={(e) => {
                         handleClick(e);
                       }}

@@ -121,7 +121,8 @@ const BoardActions = React.memo(
 
     const handleCardsDelete = useCallback(() => {
       onCardsDelete(selectedCardIds);
-    }, [selectedCardIds, onCardsDelete]);
+      onMultiSelectModeToggle();
+    }, [selectedCardIds, onCardsDelete, onMultiSelectModeToggle]);
 
     const handleCardsDueDateUpdate = useCallback(
       (dueDate) => {
@@ -132,28 +133,28 @@ const BoardActions = React.memo(
 
     const handleCardsLabelAdd = useCallback(
       (labelId) => {
-        onCardsLabelAdd(selectedCardIds, labelId);
+        onCardsLabelAdd(labelId, selectedCardIds);
       },
       [selectedCardIds, onCardsLabelAdd],
     );
 
     const handleCardsLabelRemove = useCallback(
       (labelId) => {
-        onCardsLabelRemove(selectedCardIds, labelId);
+        onCardsLabelRemove(labelId, selectedCardIds);
       },
       [selectedCardIds, onCardsLabelRemove],
     );
 
     const handleCardsUserAdd = useCallback(
       (userId) => {
-        onCardsUserAdd(selectedCardIds, userId);
+        onCardsUserAdd(userId, selectedCardIds);
       },
       [selectedCardIds, onCardsUserAdd],
     );
 
     const handleCardsUserRemove = useCallback(
       (userId) => {
-        onCardsUserRemove(selectedCardIds, userId);
+        onCardsUserRemove(userId, selectedCardIds);
       },
       [selectedCardIds, onCardsUserRemove],
     );
@@ -285,7 +286,7 @@ const BoardActions = React.memo(
               <Icon type={IconType.Duplicate} size={IconSize.Size16} />
             </Button>
             <DueDateEditPopup defaultValue={null} onUpdate={handleCardsDueDateUpdate}>
-              <Button style={ButtonStyle.IconBase} title={t('action.editDueDate')} className={s.multiSelectActionButton}>
+              <Button style={ButtonStyle.IconBase} title={t('common.editDueDate')} className={s.multiSelectActionButton}>
                 <Icon type={IconType.Calendar} size={IconSize.Size16} />
               </Button>
             </DueDateEditPopup>

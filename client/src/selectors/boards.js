@@ -221,12 +221,23 @@ export const selectLabelsForCurrentBoard = createSelector(
       return boardModel;
     }
 
+    const labelCardIds = new Map();
+    boardModel.cards.toModelArray().forEach((card) => {
+      card.labels.toModelArray().forEach((label) => {
+        if (!labelCardIds.has(label.id)) {
+          labelCardIds.set(label.id, []);
+        }
+        labelCardIds.get(label.id).push(card.id);
+      });
+    });
+
     const labels = boardModel
       .getOrderedLabelsQuerySet()
       .toRefArray()
       .map((label) => ({
         ...label,
         isPersisted: !isLocalId(label.id),
+        cardIds: labelCardIds.get(label.id) || [],
       }));
 
     return labels.sort((a, b) => a.name.localeCompare(b.name));
