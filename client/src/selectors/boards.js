@@ -103,6 +103,7 @@ export const selectBoardCardAndTaskMembershipsForCurrentBoard = createSelector(
             ...boardMembershipModel.user.ref,
             isCurrent: boardMembershipModel.user.id === currentUserId,
           },
+          cardIds: [],
         };
         memberships.set(membership.user.id, membership);
       });
@@ -116,7 +117,13 @@ export const selectBoardCardAndTaskMembershipsForCurrentBoard = createSelector(
               ...user.ref,
               isCurrent: user.id === currentUserId,
             },
+            cardIds: [card.id],
           });
+        } else {
+          const existing = memberships.get(user.id);
+          if (!existing.cardIds.includes(card.id)) {
+            existing.cardIds.push(card.id);
+          }
         }
       });
       card
@@ -131,7 +138,13 @@ export const selectBoardCardAndTaskMembershipsForCurrentBoard = createSelector(
                   ...user.ref,
                   isCurrent: user.id === currentUserId,
                 },
+                cardIds: [card.id],
               });
+            } else {
+              const existing = memberships.get(user.id);
+              if (!existing.cardIds.includes(card.id)) {
+                existing.cardIds.push(card.id);
+              }
             }
           });
         });
