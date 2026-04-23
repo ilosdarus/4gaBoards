@@ -71,6 +71,36 @@
     border-radius: 8px;
   }
 
+  .cardSelected {
+    box-shadow: 0 0 5px var(--accentSelected);
+    border-radius: 2px;
+    border: 2px solid var(--accentSelected);
+    background: var(--backgroundCardSelected);
+  }
+
+  &:global([data-theme-shape='rounded']) .cardSelected {
+    border-radius: 8px;
+  }
+
+  .multiSelectCheckbox {
+    position: absolute;
+    top: 4px;
+    left: 4px;
+    z-index: 10;
+    background: var(--backgroundCard);
+    border-radius: 4px;
+    padding: 2px;
+    box-shadow: var(--shadowBlack015) 0px 1px 3px;
+  }
+
+  .checkboxIcon {
+    fill: var(--accentSelected);
+  }
+
+  .checkboxIconUnchecked {
+    fill: var(--text3);
+  }
+
   .content {
     display: block;
 

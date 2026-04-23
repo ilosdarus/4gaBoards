@@ -6,7 +6,7 @@ import { BoardMembershipRoles } from '../constants/Enums';
 import entryActions from '../entry-actions';
 import selectors from '../selectors';
 
-const mapStateToProps = (state) => {
+const mapStateToProps = (state, ownProps) => {
   const { projectId, boardId } = selectors.selectPath(state);
   const cardCount = selectors.selectCardsCountForCurrentBoard(state);
   const isFiltered = selectors.selectIsFilteredForCurrentBoard(state);
@@ -31,6 +31,9 @@ const mapStateToProps = (state) => {
   const mailTokens = selectors.selectMailTokensByBoardId(state, boardId);
   const mailTokenCount = selectors.selectMailTokenCountByBoardId(state, boardId);
   const { mailServiceAvailable, mailServiceInboundEmail } = selectors.selectCoreSettings(state);
+  const allProjectsToLists = selectors.selectProjectsToListsForCurrentUser(state);
+  const boardAndCardMemberships = selectors.selectBoardAndCardMembershipsForCurrentBoard(state);
+  const allLabels = selectors.selectLabelsForCurrentBoard(state);
 
   return {
     projectId,
@@ -53,12 +56,22 @@ const mapStateToProps = (state) => {
     mailTokenCount,
     mailServiceAvailable,
     mailServiceInboundEmail,
+    viewMode: ownProps.viewMode,
+    isMultiSelectMode: ownProps.isMultiSelectMode,
+    selectedCardIds: ownProps.selectedCardIds,
+    allProjectsToLists,
+    boardAndCardMemberships,
+    allLabels,
   };
 };
 
 const mapDispatchToProps = (dispatch, ownProps) =>
   bindActionCreators(
     {
+      onViewModeChange: ownProps.onViewModeChange,
+      onMultiSelectModeToggle: ownProps.onMultiSelectModeToggle,
+      onCardSelect: ownProps.onCardSelect,
+      onCardDeselect: ownProps.onCardDeselect,
       onMembershipCreate: entryActions.createMembershipInCurrentBoard,
       onMembershipUpdate: entryActions.updateBoardMembership,
       onMembershipDelete: entryActions.deleteBoardMembership,
@@ -77,6 +90,16 @@ const mapDispatchToProps = (dispatch, ownProps) =>
       onMailTokenCreate: () => entryActions.createMailToken({ boardId: ownProps.boardId }),
       onMailTokenUpdate: (mailTokenId) => entryActions.updateMailToken(mailTokenId, { boardId: ownProps.boardId }),
       onMailTokenDelete: (mailTokenId) => entryActions.deleteMailToken(mailTokenId),
+      onCardsMove: entryActions.moveCards,
+      onCardsTransfer: entryActions.transferCards,
+      onCardsDuplicate: entryActions.duplicateCards,
+      onCardsDelete: entryActions.deleteCards,
+      onCardsDueDateUpdate: entryActions.updateCardsDueDate,
+      onCardsLabelAdd: entryActions.addLabelToCards,
+      onCardsLabelRemove: entryActions.removeLabelFromCards,
+      onCardsUserAdd: entryActions.addUserToCards,
+      onCardsUserRemove: entryActions.removeUserFromCards,
+      onBoardFetch: entryActions.fetchBoard,
     },
     dispatch,
   );

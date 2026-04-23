@@ -161,6 +161,14 @@ const addUserToCard = (id, cardId) => ({
   },
 });
 
+const addUserToCards = (userId, cardIds) => ({
+  type: EntryActionTypes.USER_TO_CARDS_ADD,
+  payload: {
+    userId,
+    cardIds,
+  },
+});
+
 const addUserToCurrentCard = (id) => ({
   type: EntryActionTypes.USER_TO_CURRENT_CARD_ADD,
   payload: {
@@ -180,6 +188,14 @@ const removeUserFromCard = (id, cardId) => ({
   payload: {
     id,
     cardId,
+  },
+});
+
+const removeUserFromCards = (userId, cardIds) => ({
+  type: EntryActionTypes.USER_FROM_CARDS_REMOVE,
+  payload: {
+    userId,
+    cardIds,
   },
 });
 
@@ -281,9 +297,11 @@ export default {
   deleteUser,
   handleUserDelete,
   addUserToCard,
+  addUserToCards,
   addUserToCurrentCard,
   handleUserToCardAdd,
   removeUserFromCard,
+  removeUserFromCards,
   removeUserFromCurrentCard,
   handleUserFromCardRemove,
   addUserToTask,

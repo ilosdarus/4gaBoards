@@ -334,6 +334,20 @@ export function* removeUserFromFilterInCurrentBoard(id) {
   yield call(removeUserFromBoardFilter, id, boardId);
 }
 
+export function* addUserToCards(userId, cardIds) {
+  // eslint-disable-next-line no-restricted-syntax
+  for (const cardId of cardIds) {
+    yield call(addUserToCard, userId, cardId);
+  }
+}
+
+export function* removeUserFromCards(userId, cardIds) {
+  // eslint-disable-next-line no-restricted-syntax
+  for (const cardId of cardIds) {
+    yield call(removeUserFromCard, userId, cardId);
+  }
+}
+
 export function* updateCurrentUserFilterQuery(data) {
   const id = yield select(selectors.selectCurrentUserId);
   yield put(actions.updateUserFilterQuery(id, data));
@@ -370,9 +384,11 @@ export default {
   deleteUser,
   handleUserDelete,
   addUserToCard,
+  addUserToCards,
   addUserToCurrentCard,
   handleUserToCardAdd,
   removeUserFromCard,
+  removeUserFromCards,
   removeUserFromCurrentCard,
   handleUserFromCardRemove,
   addUserToTask,

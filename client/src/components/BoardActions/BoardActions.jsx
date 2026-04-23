@@ -7,8 +7,13 @@ import PropTypes from 'prop-types';
 
 import Paths from '../../constants/Paths';
 import BoardActionsPopup from '../BoardActionsPopup';
+import CardMovePopup from '../CardMovePopup';
 import CardSearch from '../CardSearch';
 import ConnectionsPopup from '../ConnectionsPopup';
+import DeletePopup from '../DeletePopup';
+import DueDateEditPopup from '../DueDateEditPopup';
+import LabelsPopup from '../LabelsPopup';
+import MembershipsPopup from '../MembershipsPopup';
 import MembershipPermissionsSelectStep from '../MembershipPermissionsSelectStep';
 import Memberships from '../Memberships';
 import { Icon, IconType, IconSize, Button, ButtonStyle } from '../Utils';
@@ -40,7 +45,15 @@ const BoardActions = React.memo(
     mailServiceAvailable,
     mailServiceInboundEmail,
     viewMode,
+    isMultiSelectMode,
+    selectedCardIds,
+    allProjectsToLists,
+    boardAndCardMemberships,
+    allLabels,
     onViewModeChange,
+    onMultiSelectModeToggle,
+    onCardSelect,
+    onCardDeselect,
     onMembershipCreate,
     onMembershipUpdate,
     onMembershipDelete,
@@ -59,6 +72,16 @@ const BoardActions = React.memo(
     onMailTokenCreate,
     onMailTokenUpdate,
     onMailTokenDelete,
+    onCardsMove,
+    onCardsTransfer,
+    onCardsDuplicate,
+    onCardsDelete,
+    onCardsDueDateUpdate,
+    onCardsLabelAdd,
+    onCardsLabelRemove,
+    onCardsUserAdd,
+    onCardsUserRemove,
+    onBoardFetch,
   }) => {
     const [t] = useTranslation();
 
@@ -74,6 +97,100 @@ const BoardActions = React.memo(
         isSubscribed: !isSubscribed,
       });
     }, [boardMembershipId, isSubscribed, onMembershipUpdate]);
+
+    const handleMultiSelectToggle = useCallback(() => {
+      onMultiSelectModeToggle();
+    }, [onMultiSelectModeToggle]);
+
+    const handleCardsMove = useCallback(
+      (listId) => {
+        onCardsMove(selectedCardIds, listId);
+      },
+      [selectedCardIds, onCardsMove],
+    );
+
+    const handleCardsTransfer = useCallback(
+      (boardId, listId) => {
+        onCardsTransfer(selectedCardIds, boardId, listId);
+      },
+      [selectedCardIds, onCardsTransfer],
+    );
+
+    const handleCardsDuplicate = useCallback(() => {
+      onCardsDuplicate(selectedCardIds);
+    }, [selectedCardIds, onCardsDuplicate]);
+
+    const handleCardsDelete = useCallback(() => {
+      onCardsDelete(selectedCardIds);
+    }, [selectedCardIds, onCardsDelete]);
+
+    const handleCardsDueDateUpdate = useCallback(
+      (dueDate) => {
+        onCardsDueDateUpdate(selectedCardIds, dueDate);
+      },
+      [selectedCardIds, onCardsDueDateUpdate],
+    );
+
+    const handleCardsLabelAdd = useCallback(
+      (labelId) => {
+        onCardsLabelAdd(selectedCardIds, labelId);
+      },
+      [selectedCardIds, onCardsLabelAdd],
+    );
+
+    const handleCardsLabelRemove = useCallback(
+      (labelId) => {
+        onCardsLabelRemove(selectedCardIds, labelId);
+      },
+      [selectedCardIds, onCardsLabelRemove],
+    );
+
+    const handleCardsUserAdd = useCallback(
+      (userId) => {
+        onCardsUserAdd(selectedCardIds, userId);
+      },
+      [selectedCardIds, onCardsUserAdd],
+    );
+
+    const handleCardsUserRemove = useCallback(
+      (userId) => {
+        onCardsUserRemove(selectedCardIds, userId);
+      },
+      [selectedCardIds, onCardsUserRemove],
+    );
+
+    const commonMembers = useCallback(() => {
+      if (selectedCardIds.length === 0) return [];
+      return allBoardCardAndTaskMemberships.filter((m) => {
+        return selectedCardIds.every((cardId) => {
+          return m.cardId === cardId || m.cardIds?.includes(cardId);
+        });
+      });
+    }, [selectedCardIds, allBoardCardAndTaskMemberships]);
+
+    const currentLabelIds = useCallback(() => {
+      if (selectedCardIds.length === 0) return [];
+      const labelSet = new Set();
+      allLabels.forEach((label) => {
+        if (label.cardIds?.some((cardId) => selectedCardIds.includes(cardId))) {
+          labelSet.add(label.id);
+        }
+      });
+      return Array.from(labelSet);
+    }, [selectedCardIds, allLabels]);
+
+    const currentUserIds = useCallback(() => {
+      if (selectedCardIds.length === 0) return [];
+      const userSet = new Set();
+      allBoardCardAndTaskMemberships.forEach((m) => {
+        if (m.user && (m.cardId && selectedCardIds.includes(m.cardId) || m.cardIds?.some((cardId) => selectedCardIds.includes(cardId)))) {
+          userSet.add(m.user.id);
+        }
+      });
+      return Array.from(userSet);
+    }, [selectedCardIds, allBoardCardAndTaskMemberships]);
+
+    const multiSelectActions = isMultiSelectMode && selectedCardIds.length > 0 && canEdit;
 
     return (
       <div className={clsx(s.wrapper, gs.scrollableX)}>
@@ -137,6 +254,82 @@ const BoardActions = React.memo(
             <Icon type={IconType.List} size={IconSize.Size18} />
           </Button>
         </div>
+        <div className={s.action}>
+          <Button
+            style={ButtonStyle.IconBase}
+            title={isMultiSelectMode ? t('action.exitMultiSelect') : t('action.enterMultiSelect')}
+            onClick={handleMultiSelectToggle}
+            className={clsx(s.multiSelectButton, isMultiSelectMode && s.active)}
+          >
+            <Icon type={IconType.Switch} size={IconSize.Size18} />
+          </Button>
+          {isMultiSelectMode && (
+            <span className={s.selectedCount} title={t('common.selectedCards', { count: selectedCardIds.length })}>
+              {t('common.selectedCards', { count: selectedCardIds.length })}
+            </span>
+          )}
+        </div>
+        {multiSelectActions && (
+          <div className={clsx(s.action, s.multiSelectActions)}>
+            <CardMovePopup
+              projectsToLists={allProjectsToLists}
+              defaultPath={pick(board, ['projectId', 'id'])}
+              onMove={handleCardsMove}
+              onTransfer={handleCardsTransfer}
+              onBoardFetch={onBoardFetch}
+            >
+              <Button style={ButtonStyle.IconBase} title={t('action.moveCards')} className={s.multiSelectActionButton}>
+                <Icon type={IconType.MoveUpDown} size={IconSize.Size16} />
+              </Button>
+            </CardMovePopup>
+            <Button style={ButtonStyle.IconBase} title={t('action.duplicateCards')} onClick={handleCardsDuplicate} className={s.multiSelectActionButton}>
+              <Icon type={IconType.Duplicate} size={IconSize.Size16} />
+            </Button>
+            <DueDateEditPopup defaultValue={null} onUpdate={handleCardsDueDateUpdate}>
+              <Button style={ButtonStyle.IconBase} title={t('action.editDueDate')} className={s.multiSelectActionButton}>
+                <Icon type={IconType.Calendar} size={IconSize.Size16} />
+              </Button>
+            </DueDateEditPopup>
+            <MembershipsPopup
+              items={boardAndCardMemberships}
+              currentUserIds={currentUserIds()}
+              memberships={memberships}
+              onUserSelect={handleCardsUserAdd}
+              onUserDeselect={handleCardsUserRemove}
+              offset={0}
+            >
+              <Button style={ButtonStyle.IconBase} title={t('action.addMember')} className={s.multiSelectActionButton}>
+                <Icon type={IconType.UserAdd} size={IconSize.Size16} />
+              </Button>
+            </MembershipsPopup>
+            <LabelsPopup
+              items={allLabels}
+              currentIds={currentLabelIds()}
+              onSelect={handleCardsLabelAdd}
+              onDeselect={handleCardsLabelRemove}
+              onCreate={onLabelCreate}
+              onUpdate={onLabelUpdate}
+              onDelete={onLabelDelete}
+              canEdit={canEdit}
+              offset={0}
+              disabled={!canEdit}
+            >
+              <Button style={ButtonStyle.IconBase} title={t('common.editLabels')} className={s.multiSelectActionButton}>
+                <Icon type={IconType.Labels} size={IconSize.Size16} />
+              </Button>
+            </LabelsPopup>
+            <DeletePopup
+              title={t('common.deleteCards_title')}
+              content={t('common.areYouSureYouWantToDeleteTheseCards', { count: selectedCardIds.length })}
+              buttonContent={t('action.delete')}
+              onConfirm={handleCardsDelete}
+            >
+              <Button style={ButtonStyle.IconBase} title={t('action.deleteCards')} className={s.multiSelectActionButton}>
+                <Icon type={IconType.Trash} size={IconSize.Size16} />
+              </Button>
+            </DeletePopup>
+          </div>
+        )}
         {isProjectManager && (
           <div className={clsx(s.action, s.actionRightFirst)}>
             <Link to={Paths.SETTINGS_PROJECT.replace(':id', projectId)}>
@@ -216,7 +409,15 @@ BoardActions.propTypes = {
   mailServiceAvailable: PropTypes.bool.isRequired,
   mailServiceInboundEmail: PropTypes.string.isRequired,
   viewMode: PropTypes.string.isRequired,
+  isMultiSelectMode: PropTypes.bool.isRequired,
+  selectedCardIds: PropTypes.array.isRequired, // eslint-disable-line react/forbid-prop-types
+  allProjectsToLists: PropTypes.array.isRequired, // eslint-disable-line react/forbid-prop-types
+  boardAndCardMemberships: PropTypes.array.isRequired, // eslint-disable-line react/forbid-prop-types
+  allLabels: PropTypes.array.isRequired, // eslint-disable-line react/forbid-prop-types
   onViewModeChange: PropTypes.func.isRequired,
+  onMultiSelectModeToggle: PropTypes.func.isRequired,
+  onCardSelect: PropTypes.func.isRequired,
+  onCardDeselect: PropTypes.func.isRequired,
   onMembershipCreate: PropTypes.func.isRequired,
   onMembershipUpdate: PropTypes.func.isRequired,
   onMembershipDelete: PropTypes.func.isRequired,
@@ -235,6 +436,16 @@ BoardActions.propTypes = {
   onMailTokenCreate: PropTypes.func.isRequired,
   onMailTokenUpdate: PropTypes.func.isRequired,
   onMailTokenDelete: PropTypes.func.isRequired,
+  onCardsMove: PropTypes.func.isRequired,
+  onCardsTransfer: PropTypes.func.isRequired,
+  onCardsDuplicate: PropTypes.func.isRequired,
+  onCardsDelete: PropTypes.func.isRequired,
+  onCardsDueDateUpdate: PropTypes.func.isRequired,
+  onCardsLabelAdd: PropTypes.func.isRequired,
+  onCardsLabelRemove: PropTypes.func.isRequired,
+  onCardsUserAdd: PropTypes.func.isRequired,
+  onCardsUserRemove: PropTypes.func.isRequired,
+  onBoardFetch: PropTypes.func.isRequired,
 };
 
 export default BoardActions;

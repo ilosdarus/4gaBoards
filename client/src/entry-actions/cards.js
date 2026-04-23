@@ -48,6 +48,15 @@ const moveCard = (id, listId, index = 0) => ({
   },
 });
 
+const moveCards = (cardIds, listId, index = 0) => ({
+  type: EntryActionTypes.CARDS_MOVE,
+  payload: {
+    cardIds,
+    listId,
+    index,
+  },
+});
+
 const moveCurrentCard = (listId, index = 0) => ({
   type: EntryActionTypes.CURRENT_CARD_MOVE,
   payload: {
@@ -60,6 +69,16 @@ const transferCard = (id, boardId, listId, index = 0) => ({
   type: EntryActionTypes.CARD_TRANSFER,
   payload: {
     id,
+    boardId,
+    listId,
+    index,
+  },
+});
+
+const transferCards = (cardIds, boardId, listId, index = 0) => ({
+  type: EntryActionTypes.CARDS_TRANSFER,
+  payload: {
+    cardIds,
     boardId,
     listId,
     index,
@@ -82,6 +101,13 @@ const duplicateCard = (id) => ({
   },
 });
 
+const duplicateCards = (cardIds) => ({
+  type: EntryActionTypes.CARDS_DUPLICATE,
+  payload: {
+    cardIds,
+  },
+});
+
 const duplicateCurrentCard = () => ({
   type: EntryActionTypes.CURRENT_CARD_DUPLICATE,
   payload: {},
@@ -101,6 +127,13 @@ const deleteCard = (id) => ({
   },
 });
 
+const deleteCards = (cardIds) => ({
+  type: EntryActionTypes.CARDS_DELETE,
+  payload: {
+    cardIds,
+  },
+});
+
 const deleteCurrentCard = () => ({
   type: EntryActionTypes.CURRENT_CARD_DELETE,
   payload: {},
@@ -113,6 +146,14 @@ const handleCardDelete = (card) => ({
   },
 });
 
+const updateCardsDueDate = (cardIds, dueDate) => ({
+  type: EntryActionTypes.CARDS_DUE_DATE_UPDATE,
+  payload: {
+    cardIds,
+    dueDate,
+  },
+});
+
 export default {
   createCard,
   handleCardCreate,
@@ -120,13 +161,18 @@ export default {
   updateCurrentCard,
   handleCardUpdate,
   moveCard,
+  moveCards,
   moveCurrentCard,
   transferCard,
+  transferCards,
   transferCurrentCard,
   duplicateCard,
+  duplicateCards,
   duplicateCurrentCard,
   handleCardDuplicate,
   deleteCard,
+  deleteCards,
   deleteCurrentCard,
   handleCardDelete,
+  updateCardsDueDate,
 };

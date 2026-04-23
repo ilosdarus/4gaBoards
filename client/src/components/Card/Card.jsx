@@ -57,6 +57,10 @@ const Card = React.memo(
     createdBy,
     updatedAt,
     updatedBy,
+    isMultiSelectMode,
+    isSelected,
+    onCardSelect,
+    onCardDeselect,
     onUpdate,
     onMove,
     onTransfer,
@@ -96,7 +100,15 @@ const Card = React.memo(
 
     const handleClick = useCallback(
       (e) => {
-        // Prevent card click if user is trying to edit card details such as tasks
+        if (isMultiSelectMode) {
+          if (isSelected) {
+            onCardDeselect?.(id);
+          } else {
+            onCardSelect?.(id);
+          }
+          return;
+        }
+
         let { target } = e;
         while (target) {
           if (target.dataset.preventCardSwitch) {
@@ -113,7 +125,7 @@ const Card = React.memo(
           document.activeElement.blur();
         }
       },
-      [id, navigate],
+      [id, navigate, isMultiSelectMode, isSelected, onCardSelect, onCardDeselect],
     );
 
     // TODO should be possible without 200ms timeout, but it's not due to other issues - somewhere else
@@ -304,12 +316,12 @@ const Card = React.memo(
     );
 
     return (
-      <Draggable draggableId={`card:${id}`} index={index} isDragDisabled={isDragOverTask || !isPersisted || !canEdit}>
+      <Draggable draggableId={`card:${id}`} index={index} isDragDisabled={isDragOverTask || !isPersisted || !canEdit || isMultiSelectMode}>
         {(provided, snapshot) => (
           // eslint-disable-next-line react/jsx-props-no-spreading
           <div {...provided.draggableProps} {...provided.dragHandleProps} ref={provided.innerRef} className={s.wrapper} style={getStyle(provided.draggableProps.style, snapshot)}>
             <NameEdit ref={nameEdit} defaultValue={name} onUpdate={handleNameUpdate}>
-              <div ref={cardRef} className={clsx(s.card, isOpen && s.cardOpen)}>
+              <div ref={cardRef} className={clsx(s.card, isOpen && s.cardOpen, isMultiSelectMode && isSelected && s.cardSelected)}>
                 {isPersisted ? (
                   <>
                     {/* eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions */}
@@ -319,59 +331,66 @@ const Card = React.memo(
                         handleClick(e);
                       }}
                     >
+                      {isMultiSelectMode && (
+                        <div className={s.multiSelectCheckbox}>
+                          <Icon type={isSelected ? IconType.Check : IconType.Switch} size={IconSize.Size14} className={clsx(s.checkboxIcon, !isSelected && s.checkboxIconUnchecked)} />
+                        </div>
+                      )}
                       {contentNode}
                     </div>
-                    <div className={s.popupWrapper}>
-                      <CardActionsPopup
-                        card={{
-                          id,
-                          name,
-                          dueDate,
-                          timer,
-                          boardId,
-                          listId,
-                          projectId,
-                          lastActivityId,
-                        }}
-                        projectsToLists={allProjectsToLists}
-                        allBoardMemberships={boardAndCardMemberships}
-                        boardMemberships={boardMemberships}
-                        currentUserIds={users.map((user) => user.id)}
-                        labels={allLabels}
-                        currentLabelIds={labels.map((label) => label.id)}
-                        url={url}
-                        canEdit={canEdit}
-                        createdAt={createdAt}
-                        createdBy={createdBy}
-                        updatedAt={updatedAt}
-                        updatedBy={updatedBy}
-                        activities={activities}
-                        isActivitiesFetching={isActivitiesFetching}
-                        isAllActivitiesFetched={isAllActivitiesFetched}
-                        onActivitiesFetch={onActivitiesFetch}
-                        onNameEdit={handleNameEdit}
-                        onUpdate={onUpdate}
-                        onMove={onMove}
-                        onTransfer={onTransfer}
-                        onDuplicate={onDuplicate}
-                        onDelete={onDelete}
-                        onUserAdd={onUserAdd}
-                        onUserRemove={onUserRemove}
-                        onBoardFetch={onBoardFetch}
-                        onLabelAdd={onLabelAdd}
-                        onLabelRemove={onLabelRemove}
-                        onLabelCreate={onLabelCreate}
-                        onLabelUpdate={onLabelUpdate}
-                        onLabelDelete={onLabelDelete}
-                        position="left-start"
-                        offset={0}
-                        hideCloseButton
-                      >
-                        <Button style={ButtonStyle.Icon} title={t('common.editCard')} className={s.editCardButton}>
-                          <Icon type={IconType.EllipsisVertical} size={IconSize.Size13} />
-                        </Button>
-                      </CardActionsPopup>
-                    </div>
+                    {!isMultiSelectMode && (
+                      <div className={s.popupWrapper}>
+                        <CardActionsPopup
+                          card={{
+                            id,
+                            name,
+                            dueDate,
+                            timer,
+                            boardId,
+                            listId,
+                            projectId,
+                            lastActivityId,
+                          }}
+                          projectsToLists={allProjectsToLists}
+                          allBoardMemberships={boardAndCardMemberships}
+                          boardMemberships={boardMemberships}
+                          currentUserIds={users.map((user) => user.id)}
+                          labels={allLabels}
+                          currentLabelIds={labels.map((label) => label.id)}
+                          url={url}
+                          canEdit={canEdit}
+                          createdAt={createdAt}
+                          createdBy={createdBy}
+                          updatedAt={updatedAt}
+                          updatedBy={updatedBy}
+                          activities={activities}
+                          isActivitiesFetching={isActivitiesFetching}
+                          isAllActivitiesFetched={isAllActivitiesFetched}
+                          onActivitiesFetch={onActivitiesFetch}
+                          onNameEdit={handleNameEdit}
+                          onUpdate={onUpdate}
+                          onMove={onMove}
+                          onTransfer={onTransfer}
+                          onDuplicate={onDuplicate}
+                          onDelete={onDelete}
+                          onUserAdd={onUserAdd}
+                          onUserRemove={onUserRemove}
+                          onBoardFetch={onBoardFetch}
+                          onLabelAdd={onLabelAdd}
+                          onLabelRemove={onLabelRemove}
+                          onLabelCreate={onLabelCreate}
+                          onLabelUpdate={onLabelUpdate}
+                          onLabelDelete={onLabelDelete}
+                          position="left-start"
+                          offset={0}
+                          hideCloseButton
+                        >
+                          <Button style={ButtonStyle.Icon} title={t('common.editCard')} className={s.editCardButton}>
+                            <Icon type={IconType.EllipsisVertical} size={IconSize.Size13} />
+                          </Button>
+                        </CardActionsPopup>
+                      </div>
+                    )}
                   </>
                 ) : (
                   <span className={s.content}>{contentNode}</span>
@@ -420,6 +439,10 @@ Card.propTypes = {
   createdBy: PropTypes.object, // eslint-disable-line react/forbid-prop-types
   updatedAt: PropTypes.instanceOf(Date),
   updatedBy: PropTypes.object, // eslint-disable-line react/forbid-prop-types
+  isMultiSelectMode: PropTypes.bool,
+  isSelected: PropTypes.bool,
+  onCardSelect: PropTypes.func,
+  onCardDeselect: PropTypes.func,
   onUpdate: PropTypes.func.isRequired,
   onMove: PropTypes.func.isRequired,
   onTransfer: PropTypes.func.isRequired,
@@ -455,6 +478,10 @@ Card.defaultProps = {
   createdBy: undefined,
   updatedAt: undefined,
   updatedBy: undefined,
+  isMultiSelectMode: false,
+  isSelected: false,
+  onCardSelect: undefined,
+  onCardDeselect: undefined,
 };
 
 export default Card;

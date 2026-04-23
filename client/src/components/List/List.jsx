@@ -44,6 +44,10 @@ const List = React.memo(
     mailTokenCount,
     mailServiceAvailable,
     mailServiceInboundEmail,
+    isMultiSelectMode,
+    selectedCardIds,
+    onCardSelect,
+    onCardDeselect,
     onUpdate,
     onDelete,
     onCardCreate,
@@ -163,7 +167,15 @@ const List = React.memo(
             <div className={s.cards}>
               {canEdit && addCardAtTop && <CardAdd isOpen={isAddCardOpen} onCreate={handleCardCreate} onClose={handleAddCardClose} labelIds={labelIds} memberIds={memberIds} />}
               {filteredCardIds.map((cardId, cardIndex) => (
-                <CardContainer key={cardId} id={cardId} index={cardIndex} />
+                <CardContainer
+                  key={cardId}
+                  id={cardId}
+                  index={cardIndex}
+                  isMultiSelectMode={isMultiSelectMode}
+                  isSelected={selectedCardIds?.includes(cardId)}
+                  onCardSelect={onCardSelect}
+                  onCardDeselect={onCardDeselect}
+                />
               ))}
               {placeholder}
               {canEdit && !addCardAtTop && <CardAdd isOpen={isAddCardOpen} onCreate={handleCardCreate} onClose={handleAddCardClose} labelIds={labelIds} memberIds={memberIds} />}
@@ -338,6 +350,10 @@ List.propTypes = {
   mailTokenCount: PropTypes.number.isRequired,
   mailServiceAvailable: PropTypes.bool.isRequired,
   mailServiceInboundEmail: PropTypes.string.isRequired,
+  isMultiSelectMode: PropTypes.bool,
+  selectedCardIds: PropTypes.array, // eslint-disable-line react/forbid-prop-types
+  onCardSelect: PropTypes.func,
+  onCardDeselect: PropTypes.func,
   onUpdate: PropTypes.func.isRequired,
   onDelete: PropTypes.func.isRequired,
   onCardCreate: PropTypes.func.isRequired,
@@ -353,6 +369,10 @@ List.defaultProps = {
   updatedAt: undefined,
   updatedBy: undefined,
   lastActivityId: undefined,
+  isMultiSelectMode: false,
+  selectedCardIds: [],
+  onCardSelect: undefined,
+  onCardDeselect: undefined,
 };
 
 export default List;
