@@ -141,10 +141,12 @@ export default class extends BaseModel {
       }
       case ActionTypes.USER_TO_CARD_ADD: {
         const cardModel = Card.withId(payload.cardId);
-        cardModel.users.add(payload.id);
+        if (cardModel) {
+          cardModel.users.add(payload.id);
 
-        if (payload.isCurrent) {
-          cardModel.isSubscribed = true;
+          if (payload.isCurrent) {
+            cardModel.isSubscribed = true;
+          }
         }
 
         break;
@@ -157,7 +159,9 @@ export default class extends BaseModel {
 
         break;
       case ActionTypes.USER_FROM_CARD_REMOVE:
-        Card.withId(payload.cardId).users.remove(payload.id);
+        try {
+          Card.withId(payload.cardId).users.remove(payload.id);
+        } catch {} // eslint-disable-line no-empty
 
         break;
       case ActionTypes.USER_FROM_CARD_REMOVE__SUCCESS:
@@ -168,7 +172,9 @@ export default class extends BaseModel {
 
         break;
       case ActionTypes.LABEL_TO_CARD_ADD:
-        Card.withId(payload.cardId).labels.add(payload.id);
+        try {
+          Card.withId(payload.cardId).labels.add(payload.id);
+        } catch {} // eslint-disable-line no-empty
 
         break;
       case ActionTypes.LABEL_TO_CARD_ADD__SUCCESS:
@@ -179,7 +185,9 @@ export default class extends BaseModel {
 
         break;
       case ActionTypes.LABEL_FROM_CARD_REMOVE:
-        Card.withId(payload.cardId).labels.remove(payload.id);
+        try {
+          Card.withId(payload.cardId).labels.remove(payload.id);
+        } catch {} // eslint-disable-line no-empty
 
         break;
       case ActionTypes.LABEL_FROM_CARD_REMOVE__SUCCESS:
